@@ -1,9 +1,28 @@
 /* eslint-disable react/prop-types */
-import { FiExternalLink, FiGithub, FiCode } from 'react-icons/fi'
+import { FiExternalLink, FiGithub, FiCode, FiShield } from 'react-icons/fi'
 import { useEffect, useRef, useState } from 'react'
 
 const Projects = () => {
   const projects = [
+    {
+      id: 9,
+      title: 'Gasha (ጋሻ) — Privacy-Focused LLM Gateway',
+      category: 'AI Engineering / Backend Engineering',
+      description:
+        'An OpenAI-compatible gateway that redacts sensitive data and routes requests to OpenAI and Anthropic with automatic fallback, caching, and spend controls.',
+      details: [
+        'Gasha sits between client applications and AI providers. Microsoft Presidio and custom recognizers detect and redact PII before forwarding requests, and Gasha restores placeholders in responses. If the redaction analyzer fails, the gateway blocks the upstream request.',
+        'OpenAI and Anthropic support includes automatic provider fallback, retries, and SSE streaming. The gateway uses Redis-backed rate limits, token tracking, monthly spend checks, PostgreSQL concurrency controls, and deterministic, API-key-scoped response caching.',
+        'A Next.js admin dashboard shows usage, estimated spend, and provider health. OpenTelemetry traces, Prometheus metrics, and privacy-preserving logs support monitoring. The backend has 68 passing tests covering privacy regressions, failures, concurrency, and streaming, alongside k6 load testing.'
+      ],
+      coverIcon: FiShield,
+      tags: [
+        'Python', 'FastAPI', 'PostgreSQL', 'Redis', 'Next.js', 'TypeScript',
+        'Microsoft Presidio', 'Docker Compose', 'OpenTelemetry', 'Prometheus',
+        'pytest', 'k6', 'OpenAI API', 'Anthropic API'
+      ],
+      github: 'https://github.com/yonathan001/gasha'
+    },
     {
       id: 8,
       title: 'Velkap - Investment Platform & Investor Portal',
@@ -126,6 +145,8 @@ const Projects = () => {
 const ProjectCard = ({ project }) => {
   const [isVisible, setIsVisible] = useState(false)
   const cardRef = useRef(null)
+  const CoverIcon = project.coverIcon
+  const visibleTags = project.details ? project.tags.slice(0, 6) : project.tags
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -154,17 +175,23 @@ const ProjectCard = ({ project }) => {
     >
       {/* Image */}
       <div className="relative h-52 overflow-hidden bg-white/5">
-        <img
-          src={project.image}
-          alt={project.title}
-          loading="lazy"
-          decoding="async"
-          className="h-full w-full object-cover scale-100 group-hover:scale-105 transition-transform duration-500"
-        />
+        {CoverIcon ? (
+          <div className="grid h-full place-items-center bg-gradient-to-br from-white/20 to-white/5 transition-transform duration-500 group-hover:scale-105">
+            <CoverIcon aria-hidden="true" className="h-20 w-20 text-white/70" />
+          </div>
+        ) : (
+          <img
+            src={project.image}
+            alt={project.title}
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full object-cover scale-100 group-hover:scale-105 transition-transform duration-500"
+          />
+        )}
         <div className="absolute inset-0 bg-black/50" />
 
         {/* Overlay actions */}
-        <div className="absolute inset-0 flex items-center justify-center gap-4 opacity-0 group-hover:opacity-100 transition-all duration-300">
+        <div className="absolute inset-0 flex items-center justify-center gap-4 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-all duration-300">
           {project.github && project.github !== '#' && (
             <a
               href={project.github}
@@ -196,24 +223,37 @@ const ProjectCard = ({ project }) => {
           <h3 className="text-lg font-medium tracking-tight">
             {project.title}
           </h3>
-          <span className="text-xs text-white/50">{project.year}</span>
+          {project.year && <span className="text-xs text-white/50">{project.year}</span>}
         </div>
+
+        {project.category && <p className="mb-2 text-xs text-white/60">{project.category}</p>}
 
         <p className="text-sm text-white/70 leading-relaxed mb-5">
           {project.description}
         </p>
-
         {/* Tags */}
         <div className="flex flex-wrap gap-2 mb-6">
-          {project.tags.map((tag, i) => (
+          {visibleTags.map(tag => (
             <span
-              key={i}
+              key={tag}
               className="rounded-lg bg-white/10 px-2.5 py-1 text-xs text-white/80"
             >
               {tag}
             </span>
           ))}
         </div>
+
+        {project.details && (
+          <details className="mb-4">
+            <summary className="cursor-pointer rounded-sm text-sm text-white/80 underline underline-offset-4 hover:text-white">
+              Read more
+            </summary>
+            <div className="mt-3 space-y-3 text-sm leading-relaxed text-white/70">
+              {project.details.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+              <p><strong className="text-white">Technology stack</strong> {project.tags.join(', ')}.</p>
+            </div>
+          </details>
+        )}
 
         {/* Buttons */}
         <div className="flex gap-3">
